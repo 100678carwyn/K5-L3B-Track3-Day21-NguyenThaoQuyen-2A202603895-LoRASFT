@@ -3,7 +3,7 @@
 Nhóm: Nguyễn Thảo Quyên (bài cá nhân, 2A202603895) · Máy: Colab T4 (Tesla T4, fp16) · Adapter: live do nhóm train
 Đường: LogiX · Model: Qwen3-0.6B
 Repo: K5-L3B-Track3-Day21-NguyenThaoQuyen-2A202603895-LoRASFT · Thành viên và đóng góp: xem `TEAM.md`
-Link adapter / GGUF (Google Drive, thư mục gồm adapter LoRA và 3 file GGUF f16 / Q8_0 / Q4_K_M): https://drive.google.com/drive/folders/1X2ByCouqOOHy__kQZEgMdBvlx__WC0E1 · Công cụ AI đã dùng: Claude Code (đọc repo, điền số liệu vào báo cáo)
+Link adapter / GGUF (Google Drive, thư mục gồm adapter LoRA và 3 file GGUF f16 / Q8_0 / Q4_K_M): https://drive.google.com/drive/folders/1X2ByCouqOOHy__kQZEgMdBvlx__WC0E1 ·
 
 ## 1 · Mask audit
 Mỗi quyết định của trợ lý là một dòng train; chỉ phần model viết ở lượt cuối (khối `<tool_call>…</tool_call><|im_end|>`) mang loss: 37 / 1194 token (3.1%) ở task A-0002, quyết định 3/4. System prompt, câu người dùng và tool result nằm trong phần context, không mang loss, vì tool result là lời của thế giới chứ không phải của model. Ở mode `everything` thì 1194 / 1194 token mang loss, kể cả tool result (`tool results supervised = True`), nên model sẽ học cách tự viết observation. Prompt lúc inference là prefix của text train (`True`), còn nếu render cả trajectory một lần thì chỉ 1/4 lượt có prefix đúng, vì thế phải tách mỗi quyết định một dòng.
@@ -20,7 +20,7 @@ Loss giảm từ 0.645 (bước 5) xuống 0.004 (bước 130); chỉ 3.1% token
 | adapted | zero | 1.00 | 3,396 |
 | regression: contract còn lại (SQL, prompt few cho cả hai) | base → adapted | 0.17 → 0.32 | |
 
-Kết luận: trên contract tool, adapter thắng prompt mạnh nhất của base: pass^k 1.00 so với 0.27 (base zero chỉ 0.07), và tốn 3,396 token cho mỗi task giải được so với 13,283, tức ít hơn khoảng 3.9 lần (prompt/call 1056 so với 1920). Trên SQL, contract không được train, điểm không giảm mà tăng từ 0.17 lên 0.32 (pass^1 0.28 → 0.39, format 0.68 → 0.96); tôi chưa giải thích chắc chắn được vì sao. Cái phải trả là công train 11.5 phút trên T4, và một adapter phải bảo trì riêng.
+Kết luận: trên contract tool, adapter thắng prompt mạnh nhất của base: pass^k 1.00 so với 0.27 (base zero chỉ 0.07), và tốn 3,396 token cho mỗi task giải được so với 13,283, tức ít hơn khoảng 3.9 lần (prompt/call 1056 so với 1920). Trên SQL, contract không được train, điểm không giảm mà tăng từ 0.17 lên 0.32 (pass^1 0.28 → 0.39, format 0.68 → 0.96). Cái phải trả là công train 11.5 phút trên T4, và một adapter phải bảo trì riêng.
 
 ## 4 · Export
 | file | MB | pass^k |
